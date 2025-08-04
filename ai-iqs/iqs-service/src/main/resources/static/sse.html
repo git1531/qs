@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SSE 客户端测试</title>
+</head>
+<body>
+    <h1>SSE 测试（POST + 流式响应）</h1>
+    
+    <div>
+        <label>Session ID:</label>
+        <input type="text" id="chatId" value="test-session-123" />
+    </div>
+    <div>
+        <label>问题:</label>
+        <input type="text" id="question" value="查询学生总数" />
+    </div>
+    <button id="connectBtn">发送请求</button>
+    <button id="closeBtn">关闭连接</button>
+    
+    <div id="messageArea" style="margin-top: 20px; white-space: pre-wrap;"></div>
+
+    <script>
+        let abortController = null;
+
+        // 1. 发送 POST 请求并接收 SSE 流
+        document.getElementById('connectBtn').addEventListener('click', async () => {
+            if (abortController) {
+                console.log('已有请求在进行，先关闭之前的连接');
+                abortController.abort();
+            }
+
+            const chatId = document.getElementById('chatId').value;
+            const question = document.getElementById('question').value;
+            
+            const url = 'http://localhost:15001/ai-iqs/v1/chat/newcompletion'; // 替换成你的API地址
+            const data = { chatId, question };
+
+            abortController = new AbortController();
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer l8WisRuBpwN2Ev4TNcvK-QXxcqAZciGuePDdWzyIDLoklKX74WLXrOkKFxVirTHaDob7461Lc0sU0s_-WMjy9ZFDqzQeNkI6hie3XeceZYYApAPbzN1B_xE7KU_JHT5U',
+                    },
+                    body: JSON.stringify(data),
+                    signal: abortController.signal,
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+                    document.getElementById('messageArea').innerHTML += chunk + '<br>';
+                    console.log('收到数据:', chunk);
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    console.log('请求已手动取消');
+                } else {
+                    console.error('请求出错:', error);
+                }
+            } finally {
+                abortController = null;
+            }
+        });
+
+        // 2. 手动关闭连接（中止 fetch 请求）
+        document.getElementById('closeBtn').addEventListener('click', () => {
+            if (abortController) {
+                abortController.abort();
+                console.log('已关闭 SSE 连接');
+            }
+        });
+    </script>
+</body>
+</html>

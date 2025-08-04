@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SSE with Spring Boot</title>
+</head>
+<body>
+    <h1>Receiving Server-Sent Events</h1>
+    <div id="messages"></div>
+    <button id="playButton">Enable Audio</button>
+    <script>
+        var eventSource;
+        var audioData = null;
+        var audioEnabled = false;
+
+        document.getElementById('playButton').addEventListener('click', function() {
+            audioEnabled = true;
+            var userId = 'user-1'; // Replace with actual user ID
+            var voiceId = '1881609538905296897'; // Replace with actual voice ID
+
+            if (!eventSource) {
+                eventSource = new EventSource(`/ai-server/sse/voice/play/${userId}/${voiceId}`);
+
+                eventSource.onmessage = function (event) {
+                    var data = JSON.parse(event.data);
+                    var messages = document.getElementById('messages');
+                    var message = document.createElement('div');
+                    message.innerHTML = `<p>ID: ${data.id}</p><p>User: ${data.user}</p><p>Voice: ${data.voice}</p>`;
+                    messages.appendChild(message);
+
+                    // Assuming the event data contains base64 encoded .wav audio
+                    audioData = data.voice;
+                    if (audioEnabled) {
+                        playAudio(audioData);
+                    }
+                };
+
+                eventSource.onerror = function (event) {
+                    console.error('EventSource failed:', event);
+                    eventSource.close();
+                };
+            }
+        });
+
+        function playAudio(data) {
+            var audio = new Audio('data:audio/wav;base64,' + data);
+            audio.play().then(() => {
+                console.log('Audio is playing');
+            }).catch(error => {
+                console.error('Error playing audio:', error);
+            });
+        }
+    </script>
+</body>
+</html>

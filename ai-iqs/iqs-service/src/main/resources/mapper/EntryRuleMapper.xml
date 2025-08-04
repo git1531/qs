@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.techstar.ai.iqs.mapper.EntryRuleMapper">
+
+    <resultMap id="BaseResultMap" type="com.techstar.ai.iqs.entity.EntryRule">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="content" column="content" jdbcType="VARCHAR"/>
+            <result property="entryId" column="entry_id" jdbcType="BIGINT"/>
+            <result property="createdBy" column="created_by" jdbcType="BIGINT"/>
+            <result property="createdDate" column="created_date" jdbcType="TIMESTAMP"/>
+            <result property="lastModifiedBy" column="last_modified_by" jdbcType="BIGINT"/>
+            <result property="lastModifiedDate" column="last_modified_date" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,content,entry_id,
+        created_by,created_date,last_modified_by,
+        last_modified_date
+    </sql>
+
+    <select id="findByEntryId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM iqs_entry_rule WHERE entry_id = #{entryId}
+    </select>
+</mapper>

@@ -1,0 +1,124 @@
+server:
+  port: 10096
+  servlet:
+    context-path: /ai-iqs
+
+spring:
+  application:
+    name: ai-iqs
+  thymeleaf:
+    mode: HTML
+    cache: true
+    prefix: classpath:/templates/
+    encoding: UTF-8
+    suffix: .html
+    check-template-location: true
+    template-resolver-order: 1
+  mvc:
+    static-path-pattern: /**
+  resources:
+    static-locations: classpath:/META-INF/resources/,classpath:/resources/,classpath:/static/,classpath:/public/,classpath:/templates/
+  datasource:
+    #    url: jdbc:mysql://172.16.206.20:3306/iqs?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8&autoReconnect=true&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    url: jdbc:mysql://172.16.206.158:3306/iqs?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8&autoReconnect=true&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    #    url: jdbc:mysql://81.71.47.140:13307/iqs?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8&autoReconnect=true&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    #    url: jdbc:mysql://172.16.207.38:3306/iqs?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8&autoReconnect=true&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    #    url: jdbc:mysql://127.0.0.1:3306/iqsser?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8&autoReconnect=true&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    #    username: root
+    #    password: Aa123456!
+    username: root
+    password: 1234567890
+    #    username: root
+    #    password: admin@2024
+    #    username: root
+    #    password: root
+    #    url: jdbc:dm://172.16.206.95:5236?SCHEMA=znyy&characterEncoding=UTF-8
+    #    driver-class-name: dm.jdbc.driver.DmDriver
+    #    username: SYSDBA
+    #    password: a12345678
+    #    type: com.zaxxer.hikari.HikariDataSource
+    type: com.techstar.itmg.dtk.extend.tenant.TenantDataSource
+    hikari:
+      maximum-pool-size: 10 #最大连接数,默认值10.
+      minimum-idle: 2 #最小空闲连接，默认值10.
+      connection-timeout: 60000 #连接超时时间(毫秒),默认值30秒.
+      idle-timeout: 600000
+      max-lifetime: 3000000 #连接最大存活时间,默认值30分钟.设置应该比mysql设置的超时时间短
+      connection-test-query: select 1 #连接测试查询
+  servlet:
+    multipart.max-file-size: 1024MB
+    multipart.max-request-size: 1024MB
+  ai:
+    mcp:
+      client:
+        toolcallback:
+          enabled: true
+        name: ai-iqs-client
+        version: 1.0.0
+        request-timeout: 30s
+        type: ASYNC  # or ASYNC for reactive applications
+        sse:
+          connections:
+            server:
+              url: http://127.0.0.1:17001
+#              url: http://172.16.206.20:17001
+#              url: http://172.16.206.185:17001
+#              url: http://172.16.206.185:17001
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*Mapper.xml
+  configuration:
+#    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    #operations-sorter: order
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.techstar
+  default-flat-param-object: true
+
+itmg:
+  license:
+    url: http://172.16.206.193:8899/license/hardware/get
+iqs:
+  data:
+    history: d:/iqs/history
+
+logging:
+  level:
+    org.springframework: INFO
+    com.techstar.itmg.dtk: ERROR
+    com.techstar.itmg.aif: ERROR
+
+rag:
+  conn:
+    #    baseUrl: http://223.71.1.243:23005/  # http://223.71.1.243:23005/ # RAG服务的地址
+    baseUrl: http://172.16.115.205:23005/  # http://223.71.1.243:23005/ # RAG服务的地址
+  #    baseUrl: http://172.16.207.38:7862/  # http://223.71.1.243:23005/ # RAG服务的地址
+  setting:
+    model: deepseek-v3-250324 # 当前RAG服务使用的模型
+    #    model: deepseek_r1_32b_nothink:latest # 当前RAG服务使用的模型
+    kb-name: iqs # 当前RAG服务使用的知识库名称
+  rag-service:
+    url: http://127.0.0.1:10098
+
+hvbi_base_url: http://172.16.206.120
+ds:
+  fetchUrl: http://172.16.206.20:8080/vbi/ds/query
+#hvbi_base_url: http://81.71.47.140:13308
+#  fetchUrl: http://81.71.47.140:13309/vbi/ds/query
+#hvbi_base_url: http://172.16.206.158:8080
+#ds:
+#  fetchUrl: http://172.16.206.158:8080/vbi/ds/query
+#hvbi_base_url: http://172.16.207.38:8080
+#ds:
+#  fetchUrl: http://172.16.207.38:8080/vbi/ds/query
+
+test:
+  enableDoSync: false

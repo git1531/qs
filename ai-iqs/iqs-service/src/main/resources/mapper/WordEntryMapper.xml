@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.techstar.ai.iqs.mapper.WordEntryMapper">
+
+    <resultMap id="BaseResultMap" type="com.techstar.ai.iqs.entity.WordEntry">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="knowlegeBaseId" column="knowlege_base_id" jdbcType="VARCHAR"/>
+        <result property="userId" column="user_id" jdbcType="VARCHAR"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="createdBy" column="created_by" jdbcType="BIGINT"/>
+        <result property="createdDate" column="created_date" jdbcType="TIMESTAMP"/>
+        <result property="lastModifiedBy" column="last_modified_by" jdbcType="BIGINT"/>
+        <result property="lastModifiedDate" column="last_modified_date" jdbcType="TIMESTAMP"/>
+        <collection property="tags" column="id" select="com.techstar.ai.iqs.mapper.EntryTagMapper.findByEntryId"/>
+        <collection property="rules" column="id" select="com.techstar.ai.iqs.mapper.EntryRuleMapper.findByEntryId"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,name,knowlege_base_id,
+        user_id,status,created_by,
+        created_date,last_modified_by,last_modified_date
+    </sql>
+
+    <select id="query" resultMap="BaseResultMap">
+        SELECT DISTINCT t1.id,
+        t1.name,
+        t1.knowlege_base_id,
+        t1.user_id,
+        t1.status,
+        t1.created_by,
+        t1.created_date,
+        t1.last_modified_by,
+        t1.last_modified_date
+        FROM iqs_word_entry t1
+        <if test="params.keyword != null and params.keyword != ''">
+            INNER JOIN iqs_entry_rule t2 ON t1.id = t2.entry_id
+        </if>
+        <where>
+            <if test="params.userId != null">
+                AND t1.user_id = #{params.userId}
+            </if>
+            <if test="params.status != null and params.status != ''">
+                AND t1.status = #{params.status}
+            </if>
+            <if test="params.keyword != null and params.keyword != ''">
+                AND (t1.name LIKE CONCAT('%',#{params.keyword},'%') OR t2.content LIKE
+                CONCAT('%',#{params.keyword},'%'))
+            </if>
+        </where>
+    </select>
+</mapper>
